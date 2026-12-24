@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <title>汽车工程系 · 纪检部周表</title>
+
+<!-- SheetJS（Excel 导入） -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
+  onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
+
+<!-- CloudBase Web SDK -->
+<script src="https://static.cloudbase.net/cloudbase-js-sdk/2.19.0/cloudbase.full.js"
+  onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/@cloudbase/js-sdk@2.19.0/cloudbase.full.js';document.head.appendChild(s);"></script>
+
 <style>
 :root{
   --primary:#2563eb;--bg:#f1f5f9;--card:#fff;
@@ -46,9 +55,7 @@ body{
   font-family:inherit;max-width:140px;
 }
 .week-select option{color:#0f172a;background:#fff;font-weight:500}
-.week-arrow{
-  position:absolute;right:10px;font-size:10px;pointer-events:none;opacity:.9;
-}
+.week-arrow{position:absolute;right:10px;font-size:10px;pointer-events:none;opacity:.9}
 .page{padding:12px}
 .tabbar{
   position:fixed;left:50%;transform:translateX(-50%);bottom:0;
@@ -70,81 +77,41 @@ body{
 .stat-card{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
 .stat-num{font-size:22px;font-weight:700;color:var(--primary)}
 .stat-label{font-size:11px;color:var(--muted);margin-top:2px}
-.section-title{
-  font-size:13px;font-weight:700;color:var(--muted);
-  margin:18px 0 8px;padding-left:2px;letter-spacing:.5px;
-}
-.cls-card{
-  background:var(--card);border-radius:14px;padding:14px;
-  box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;
-  transition:transform .15s;
-}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 8px;padding-left:2px;letter-spacing:.5px}
+.cls-card{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;transition:transform .15s}
 .cls-card:active{transform:scale(.985)}
 .cls-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cls-name{font-size:15px;font-weight:700}
-.rank-chip{
-  font-size:11px;font-weight:600;color:var(--primary);
-  background:#eff6ff;padding:2px 8px;border-radius:999px;white-space:nowrap;
-}
+.rank-chip{font-size:11px;font-weight:600;color:var(--primary);background:#eff6ff;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .cls-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-top:6px}
 .bar>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#60a5fa,#2563eb);transition:width .4s}
 .search-wrap{position:relative;margin-bottom:12px}
-.search{
-  width:100%;border:1px solid var(--border);background:var(--card);
-  border-radius:12px;padding:11px 14px 11px 38px;font-size:14px;
-  outline:none;color:var(--text);font-family:inherit;
-}
+.search{width:100%;border:1px solid var(--border);background:var(--card);border-radius:12px;padding:11px 14px 11px 38px;font-size:14px;outline:none;color:var(--text);font-family:inherit}
 .search:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:13px}
-back-btn{
-  border:none;background:none;color:var(--primary);font-size:14px;
-  font-weight:600;padding:6px 0 10px;cursor:pointer;font-family:inherit;
-}
-.detail-hero{
-  background:linear-gradient(135deg,#1e40af,#2563eb);
-  color:#fff;border-radius:16px;padding:18px;margin-bottom:14px;
-  box-shadow:0 6px 20px rgba(37,99,235,.25);
-}
+.back-btn{border:none;background:none;color:var(--primary);font-size:14px;font-weight:600;padding:6px 0 10px;cursor:pointer;font-family:inherit}
+.detail-hero{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(37,99,235,.25)}
 .detail-name{font-size:17px;font-weight:700}
 .detail-teacher{font-size:12px;opacity:.85;margin-top:2px}
 .detail-note{font-size:11px;opacity:.75;margin-top:10px}
 .dept-block{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--shadow)}
-.dept-title{
-  font-size:12px;font-weight:700;color:var(--primary);
-  margin-bottom:4px;padding-left:6px;border-left:3px solid var(--primary);
-}
+.dept-title{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px;padding-left:6px;border-left:3px solid var(--primary)}
 .item-details{border-bottom:1px solid #f1f5f9}
 .item-details:last-child{border-bottom:none}
-.item-row{
-  list-style:none;display:flex;align-items:center;gap:10px;
-  padding:10px 4px;cursor:pointer;
-}
+.item-row{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 4px;cursor:pointer}
 .item-row::-webkit-details-marker{display:none}
 .item-info{flex:1;min-width:0}
 .item-name{font-size:13px;font-weight:600;margin-bottom:4px}
 .item-score{font-size:13px;font-weight:700;white-space:nowrap;color:var(--text)}
 .item-score .score-max{font-size:11px;color:var(--muted);font-weight:400}
-.item-rank{
-  font-size:11px;font-weight:700;color:var(--muted);
-  background:#f1f5f9;border-radius:6px;padding:2px 6px;min-width:34px;text-align:center;
-}
+.item-rank{font-size:11px;font-weight:700;color:var(--muted);background:#f1f5f9;border-radius:6px;padding:2px 6px;min-width:34px;text-align:center}
 .item-rank.rank-top{color:#fff;background:linear-gradient(135deg,#f59e0b,#f97316)}
-.day-grid{
-  display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
-  padding:6px 4px 12px;
-}
-.day-cell{
-  background:#f8fafc;border-radius:8px;padding:6px 3px;text-align:center;
-  border:1px solid #eef2f7;
-}
+.day-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px 4px 12px}
+.day-cell{background:#f8fafc;border-radius:8px;padding:6px 3px;text-align:center;border:1px solid #eef2f7}
 .day-label{font-size:10px;color:var(--muted);margin-bottom:3px}
-.day-readonly{
-  width:100%;border:1px solid #eef2f7;border-radius:7px;background:#f8fafc;
-  padding:5px 1px;text-align:center;font-size:12px;font-weight:600;
-  color:var(--text);line-height:1.4;
-}
+.day-readonly{width:100%;border:1px solid #eef2f7;border-radius:7px;background:#f8fafc;padding:5px 1px;text-align:center;font-size:12px;font-weight:600;color:var(--text);line-height:1.4}
 .day-readonly.low{color:#dc2626;background:#fef2f2;border-color:#fecaca}
 .item-hint{font-size:11px;color:var(--muted);padding:0 6px 8px}
 .mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
@@ -153,94 +120,97 @@ back-btn{
 .mini-val{display:block;font-size:13px;font-weight:700;margin-top:1px}
 .week-select-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .week-label{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.week-wrap{
-  background:var(--card);border-radius:14px;padding:8px 6px;
-  box-shadow:var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch;
-}
+.week-wrap{background:var(--card);border-radius:14px;padding:8px 6px;box-shadow:var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .week-table{width:100%;border-collapse:collapse;font-size:11px;min-width:400px}
-.week-table th{
-  font-size:10px;color:var(--muted);font-weight:600;
-  padding:7px 1px;text-align:center;border-bottom:1px solid var(--border);
-  background:#f8fafc;
-}
+.week-table th{font-size:10px;color:var(--muted);font-weight:600;padding:7px 1px;text-align:center;border-bottom:1px solid var(--border);background:#f8fafc}
 .week-table td{padding:4px 1px;text-align:center;border-bottom:1px solid #f1f5f9}
 .week-table tr:last-child td{border-bottom:none}
-.wk-proj{
-  text-align:left!important;padding-left:8px!important;
-  font-weight:700;white-space:nowrap;font-size:12px;color:var(--text);
-}
-.wk-input{
-  width:100%;max-width:40px;border:1px solid #e2e8f0;border-radius:6px;
-  background:#f8fafc;padding:4px 0;text-align:center;
-  font-size:11px;font-weight:600;color:var(--text);outline:none;
-  -moz-appearance:textfield;font-family:inherit;
-}
-.wk-input::-webkit-outer-spin-button,
-.wk-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.wk-proj{text-align:left!important;padding-left:8px!important;font-weight:700;white-space:nowrap;font-size:12px;color:var(--text)}
+.wk-input{width:100%;max-width:40px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;padding:4px 0;text-align:center;font-size:11px;font-weight:600;color:var(--text);outline:none;font-family:inherit}
 .wk-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.12)}
 .wk-input::placeholder{color:#94a3b8;font-weight:400}
 .wk-avg{font-weight:700;color:var(--primary);font-size:11px}
 .wk-rank{font-size:11px;color:var(--muted);font-weight:700}
 .wk-rank.top{color:#f59e0b}
 .week-legend{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
-.week-head{
-  background:var(--card);border-radius:14px;padding:12px 14px;
-  box-shadow:var(--shadow);margin-bottom:10px;
-}
+.week-head{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
 .week-head-name{font-size:15px;font-weight:700}
 .week-head-teacher{font-size:12px;color:var(--muted);margin-top:2px}
-.notes-block{
-  background:var(--card);border-radius:14px;padding:12px;
-  margin-top:12px;box-shadow:var(--shadow);
-}
-.notes-title{
-  font-size:12px;font-weight:700;color:var(--primary);
-  margin-bottom:8px;padding-left:6px;border-left:3px solid var(--primary);
-}
-.notes-empty{
-  font-size:12px;color:var(--muted);text-align:center;padding:14px 0;
-}
-.note-item{
-  border-bottom:1px solid #f1f5f9;padding:8px 0;
-}
+.notes-block{background:var(--card);border-radius:14px;padding:12px;margin-top:12px;box-shadow:var(--shadow)}
+.notes-title{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;padding-left:6px;border-left:3px solid var(--primary)}
+.notes-empty{font-size:12px;color:var(--muted);text-align:center;padding:14px 0}
+.note-item{border-bottom:1px solid #f1f5f9;padding:8px 0}
 .note-item:last-child{border-bottom:none}
-.note-head{
-  display:flex;align-items:center;gap:8px;margin-bottom:6px;
-}
+.note-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .note-proj{font-size:12px;font-weight:700;color:var(--text)}
-.note-day{
-  font-size:11px;color:var(--muted);background:#f1f5f9;
-  border-radius:6px;padding:1px 6px;
-}
-.note-deduct{
-  font-size:11px;font-weight:700;color:#dc2626;
-  background:#fef2f2;border-radius:6px;padding:1px 6px;margin-left:auto;
-}
-.note-input{
-  width:100%;border:1px solid #dbe3ee;border-radius:8px;
-  background:#f8fafc;padding:8px 10px;font-size:12px;
-  color:var(--text);outline:none;font-family:inherit;
-}
+.note-day{font-size:11px;color:var(--muted);background:#f1f5f9;border-radius:6px;padding:1px 6px}
+.note-deduct{font-size:11px;font-weight:700;color:#dc2626;background:#fef2f2;border-radius:6px;padding:1px 6px;margin-left:auto}
+.note-input{width:100%;border:1px solid #dbe3ee;border-radius:8px;background:#f8fafc;padding:8px 10px;font-size:12px;color:var(--text);outline:none;font-family:inherit}
 .note-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.12)}
-.note-input::placeholder{color:#94a3b8}
 .item-notes{padding:0 6px 10px}
 .item-notes:empty{padding:0}
 .item-notes .note-item{padding:6px 0}
 .item-notes .note-head{margin-bottom:5px}
-.note-readonly{
-  width:100%;border:1px solid #eef2f7;border-radius:8px;
-  background:#f8fafc;padding:7px 10px;font-size:12px;
-  color:var(--text);min-height:30px;line-height:1.4;
-}
+.note-readonly{width:100%;border:1px solid #eef2f7;border-radius:8px;background:#f8fafc;padding:7px 10px;font-size:12px;color:var(--text);min-height:30px;line-height:1.4}
 .note-readonly.empty-note{color:#94a3b8;font-style:italic}
-.del-btn{
-  display:block;width:100%;margin-top:14px;border:1px dashed #fca5a5;
-  background:none;color:#dc2626;border-radius:12px;padding:10px 0;
-  font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
-}
+.del-btn{display:block;width:100%;margin-top:14px;border:1px dashed #fca5a5;background:none;color:#dc2626;border-radius:12px;padding:10px 0;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
 .del-btn:active{background:#fef2f2}
-.week-tip{
-  font-size:11px;color:var(--muted);margin-top:6px;text-align:center;
+.week-tip{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+.btn-primary{width:100%;border:none;border-radius:12px;padding:12px 14px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.btn-primary:active{transform:scale(.99)}
+.import-bar{margin-bottom:14px}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+.modal.hidden{display:none}
+.modal-card{width:100%;max-width:480px;background:var(--card);border-radius:18px 18px 0 0;max-height:90vh;display:flex;flex-direction:column;animation:slideUp .2s ease-out}
+@keyframes slideUp{from{transform:translateY(20px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{border:none;background:none;font-size:22px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
+.modal-body{padding:14px 16px;overflow-y:auto;flex:1}
+.modal-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.modal-footer button{flex:1;border-radius:10px;padding:11px 0;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;border:none}
+.btn-cancel{background:#f1f5f9;color:var(--text)}
+.btn-confirm{background:var(--primary);color:#fff}
+.btn-confirm:disabled{opacity:.45;cursor:not-allowed}
+.import-row{margin-bottom:12px}
+.import-label{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;display:block}
+.import-select{width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;background:#f8fafc;font-family:inherit;color:var(--text);outline:none}
+.file-box{display:block;border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;background:#f8fafc;cursor:pointer}
+.file-box input{display:none}
+.file-tip{font-size:12px;color:var(--muted);margin-top:4px}
+.preview-summary{font-size:12px;color:var(--muted);margin:12px 0 8px}
+.preview-card{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:10px;margin-bottom:8px}
+.preview-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.preview-name{font-size:13px;font-weight:700}
+.tag-new{font-size:10px;font-weight:700;color:#fff;background:#10b981;padding:1px 6px;border-radius:999px}
+.tag-old{font-size:10px;font-weight:600;color:var(--muted);background:#e2e8f0;padding:1px 6px;border-radius:999px}
+.preview-sheet{margin-left:auto;font-size:10px;color:var(--muted)}
+.preview-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.preview-items{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.pv-item{background:#fff;border:1px solid #eef2f7;border-radius:6px;padding:4px 2px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pv-proj{font-size:10px;color:var(--muted)}
+.pv-val{font-size:12px;font-weight:700}
+.pv-val.low{color:#dc2626}
+.pv-deduct{font-size:9px;color:#dc2626}
+.pv-warn{font-size:10px;color:#b45309;background:#fffbeb;border-radius:6px;padding:4px 6px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(15,23,42,.9);color:#fff;padding:10px 16px;border-radius:999px;font-size:12px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1}
+
+/* 云端同步状态条 */
+.sync-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card);border-radius:10px;padding:8px 12px;margin-bottom:12px;
+  box-shadow:var(--shadow);font-size:11px;
+}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sync-dot.ok{background:#10b981}
+.sync-dot.off{background:#94a3b8}
+.sync-dot.err{background:#ef4444}
+.sync-text{color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-btn{
+  border:1px solid var(--border);background:#f8fafc;color:var(--primary);
+  border-radius:8px;padding:4px 10px;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;flex-shrink:0;
 }
 </style>
 </head>
@@ -252,7 +222,7 @@ back-btn{
       <div class="brand-logo">纪</div>
       <div>
         <div class="brand-title">汽车工程系 · 纪检部</div>
-        <div class="brand-sub">周常规检查 · 默认全满分</div>
+        <div class="brand-sub">云端同步 · 多设备共享</div>
       </div>
     </div>
     <div class="week-picker">
@@ -279,7 +249,42 @@ back-btn{
   </button>
 </nav>
 
+<div id="importModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">导入 Excel 表格</div>
+      <button class="modal-close" id="importCloseBtn">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-row">
+        <label class="import-label">导入到周次</label>
+        <select id="importWeekSelect" class="import-select"></select>
+      </div>
+      <div class="import-row">
+        <label class="import-label">选择 Excel 文件</label>
+        <label class="file-box" for="importFileInput">
+          <div style="font-size:22px">📄</div>
+          <div style="font-size:13px;font-weight:600;margin-top:4px">点击选择 .xlsx / .xls 文件</div>
+          <div class="file-tip">支持一表一班级，自动识别纪检部 6 项</div>
+          <input id="importFileInput" type="file" accept=".xlsx,.xls">
+        </label>
+      </div>
+      <div id="importFileName" class="file-tip" style="margin-top:-4px"></div>
+      <div id="importPreview"><div class="empty">请选择 Excel 文件后查看预览</div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="importCancelBtn">取消</button>
+      <button class="btn-confirm" id="importConfirmBtn" disabled>确认导入</button>
+    </div>
+  </div>
+</div>
+
 <script>
+/* ===== CloudBase 配置（已填你的环境 ID） ===== */
+const CLOUDBASE_ENV_ID = 'open-koala';
+const CLOUDBASE_REGION = 'ap-shanghai';
+const COLLECTION_NAME = 'week_reports';
+
 /* ===== 基础数据 ===== */
 const ITEMS = [
   {key:'手机管理', max:5},
@@ -315,11 +320,9 @@ const RAW = [
 ['26142','26汽修（3+3）','薛志荣'],
 ];
 
-const CLASSES = RAW.map(([id,name,teacher]) => ({id,name,teacher}));
+let CLASSES = RAW.map(([id,name,teacher]) => ({id,name,teacher}));
 
-function fullDayArr(it){
-  return [it.max,it.max,it.max,it.max,it.max,it.max];
-}
+function fullDayArr(it){ return [it.max,it.max,it.max,it.max,it.max,it.max]; }
 function fullClassData(){
   const d = {};
   for (const it of ITEMS) d[it.key] = fullDayArr(it);
@@ -331,34 +334,190 @@ function fullWeekData(){
   return w;
 }
 
-const STORE_KEY = 'qjb-check-data-v5';
-
-function initData(){
-  return { '第1周': fullWeekData() };
-}
+/* ===== 本地缓存 ===== */
+const LOCAL_KEY = 'qjb-check-data-v5';
+function initData(){ return { '第1周': fullWeekData() }; }
 
 let store = {
   weeks: ['第1周'],
   cur: '第1周',
   data: initData(),
-  notes: {}
+  notes: {},
+  classes: null
 };
 
-function saveStore(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
-}
-function loadStore(){
+function saveLocal(){
   try{
-    const s = localStorage.getItem(STORE_KEY);
+    store.classes = CLASSES;
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
+  }catch(e){}
+}
+function loadLocal(){
+  try{
+    const s = localStorage.getItem(LOCAL_KEY);
     if(!s) return;
     const p = JSON.parse(s);
     if(p && Array.isArray(p.weeks) && p.weeks.length && p.data && p.cur && p.data[p.cur]){
       store = p;
       if (!store.notes) store.notes = {};
+      if (Array.isArray(p.classes) && p.classes.length){
+        CLASSES = p.classes;
+      } else {
+        store.classes = CLASSES;
+      }
     }
   }catch(e){}
 }
 
+/* ===== CloudBase 初始化 ===== */
+let cbApp = null;
+let cbReady = false;
+let syncStateEl = null;
+
+function setSyncState(type, text){
+  if(!syncStateEl){
+    syncStateEl = document.getElementById('syncBar');
+  }
+  if(!syncStateEl) return;
+  const dot = syncStateEl.querySelector('.sync-dot');
+  const txt = syncStateEl.querySelector('.sync-text');
+  if(dot) dot.className = 'sync-dot ' + type;
+  if(txt) txt.textContent = text;
+}
+
+function renderSyncBar(){
+  return `<div class="sync-bar" id="syncBar">
+    <span class="sync-dot off"></span>
+    <span class="sync-text">正在连接云端…</span>
+    <button class="sync-btn" id="syncRetryBtn">重试</button>
+  </div>`;
+}
+
+async function initCloudBase(){
+  try{
+    if(typeof cloudbase === 'undefined'){
+      setSyncState('err', 'CloudBase SDK 未加载');
+      return;
+    }
+    cbApp = cloudbase.init({ env: CLOUDBASE_ENV_ID, region: CLOUDBASE_REGION });
+    const auth = cbApp.auth();
+
+    let res;
+    if (typeof auth.signInAnonymously === 'function'){
+      res = await auth.signInAnonymously();
+    } else if (typeof auth.anonymousAuthProvider === 'function'){
+      res = await auth.anonymousAuthProvider().signIn();
+    } else {
+      throw new Error('当前 SDK 不支持匿名登录');
+    }
+
+    if(res && res.error){
+          setSyncState('err', '匿名登录失败：' + res.error.message);
+      return;
+    }
+    cbReady = true;
+    setSyncState('ok', '云端已连接');
+  }catch(e){
+    console.error(e);
+    setSyncState('err', '云端初始化失败：' + (e.message || e));
+  }
+}
+
+/* ===== 安全文档 ID ===== */
+function safeDocId(week, clsId){
+  const wm = String(week).match(/\d+/);
+  const w = wm ? ('w' + wm[0]) : ('w_' + String(week).replace(/[^a-zA-Z0-9]/g, ''));
+  const cid = String(clsId).replace(/[^a-zA-Z0-9_-]/g, '_');
+  return w + '__' + cid;
+}
+
+/* ===== 从云端加载当前周 ===== */
+async function loadFromCloud(){
+  if(!cbReady) return false;
+  try{
+    const db = cbApp.database();
+    const res = await db.collection(COLLECTION_NAME)
+      .where({ week: store.cur })
+      .get();
+
+    if(res && res.error){
+      setSyncState('err', '读取失败：' + res.error.message);
+      return false;
+    }
+
+    let docs = [];
+    if (Array.isArray(res.data)) docs = res.data;
+    else if (res.data && Array.isArray(res.data.records)) docs = res.data.records;
+    else if (res.data && Array.isArray(res.data.list)) docs = res.data.list;
+
+    if(!docs.length){
+      setSyncState('ok', '云端暂无本周数据，使用默认全满分');
+      return false;
+    }
+
+    const weekData = {};
+    const weekNotes = {};
+    for(const doc of docs){
+      const clsId = doc.clsId;
+      if(!clsId) continue;
+      weekData[clsId] = doc.scores || fullClassData();
+      if(doc.notes) weekNotes[clsId] = doc.notes;
+    }
+
+    if (!store.data[store.cur]) store.data[store.cur] = {};
+    for (const c of CLASSES){
+      if (!weekData[c.id]) weekData[c.id] = fullClassData();
+    }
+
+    store.data[store.cur] = weekData;
+    if(!store.notes) store.notes = {};
+    store.notes[store.cur] = weekNotes;
+
+    saveLocal();
+    recalcAll();
+    render();
+    setSyncState('ok', '已从云端同步（' + docs.length + ' 条）');
+    return true;
+  }catch(e){
+    console.error(e);
+    setSyncState('err', '读取异常');
+    return false;
+  }
+}
+
+/* ===== 保存单个班级到云端 ===== */
+async function saveToCloud(clsId){
+  if(!cbReady) return;
+  try{
+    const db = cbApp.database();
+    const clsData = {};
+    const notesArr = {};
+    for(const it of ITEMS){
+      clsData[it.key] = getArr(clsId, it.key) || fullDayArr(it);
+      notesArr[it.key] = getNotesArr(clsId, it.key);
+    }
+
+    const docId = safeDocId(store.cur, clsId);
+    const res = await db.collection(COLLECTION_NAME).doc(docId).set({
+      week: store.cur,
+      clsId: clsId,
+      scores: clsData,
+      notes: notesArr,
+      updatedAt: new Date()
+    });
+    
+       if(res && res.error){
+      setSyncState('err', '保存失败：' + res.error.message);
+    }else{
+      setSyncState('ok', '已保存到云端');
+    }
+  }catch(e){
+    console.error(e);
+    setSyncState('err', '保存异常');
+  }
+}
+
+/* ===== 数据访问 ===== */
 function getWeekData(){
   if (!store.data[store.cur]) store.data[store.cur] = {};
   return store.data[store.cur];
@@ -374,7 +533,6 @@ function ensureArr(clsId, key){
   if (!w[clsId][key]) w[clsId][key] = [null,null,null,null,null,null];
   return w[clsId][key];
 }
-
 function getNotesArr(clsId, key){
   if (!store.notes) store.notes = {};
   if (!store.notes[store.cur]) store.notes[store.cur] = {};
@@ -382,13 +540,13 @@ function getNotesArr(clsId, key){
   if (!store.notes[store.cur][clsId][key]) store.notes[store.cur][clsId][key] = ['','','','','',''];
   return store.notes[store.cur][clsId][key];
 }
-
 function escapeHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
 }
 
+/* ===== 计算 ===== */
 function toNum(v){
   if (v === null || v === undefined || v === '') return null;
   if (typeof v === 'number') return v;
@@ -397,7 +555,6 @@ function toNum(v){
   const m = s.match(/-?\d+(?:\.\d+)?/);
   return m ? parseFloat(m[0]) : null;
 }
-
 function itemAvg(key, arr){
   const max = MAX[key] || 0;
   if (!arr || !arr.length) return max;
@@ -407,7 +564,6 @@ function itemAvg(key, arr){
   });
   return nums.reduce((a,b)=>a+b,0) / nums.length;
 }
-
 function buildRank(list){
   const pos = list.filter(x => x.v > 0).sort((a,b)=> b.v - a.v);
   const map = {}; let r = 0, prev = null, cnt = 0;
@@ -434,15 +590,8 @@ function recalcItem(key){
   );
 }
 
-function syncWeekSelect(){
-  const sel = document.getElementById('weekSelect');
-  if (!sel) return;
-  sel.innerHTML =
-    store.weeks.map(w => `<option value="${w}" ${w===store.cur?'selected':''}>${w}</option>`).join('') +
-    `<option value="__new__">＋ 新增一周</option>`;
-}
-
-function addWeek(){
+/* ===== 周次管理 ===== */
+function nextWeekName(){
   let maxNum = 0;
   store.weeks.forEach(w => {
     const m = String(w).match(/\d+/);
@@ -450,18 +599,25 @@ function addWeek(){
   });
   let n = maxNum + 1;
   let name = '第' + n + '周';
-  while (store.weeks.includes(name)){
-    n++;
-    name = '第' + n + '周';
-  }
+  while (store.weeks.includes(name)){ n++; name = '第' + n + '周'; }
+  return name;
+}
+function syncWeekSelect(){
+  const sel = document.getElementById('weekSelect');
+  if (!sel) return;
+  sel.innerHTML =
+    store.weeks.map(w => `<option value="${w}" ${w===store.cur?'selected':''}>${w}</option>`).join('') +
+    `<option value="__new__">＋ 新增一周</option>`;
+}
+function addWeek(){
+  const name = nextWeekName();
   store.data[name] = fullWeekData();
   store.weeks.push(name);
   store.cur = name;
-  saveStore();
+  saveLocal();
   recalcAll();
   render();
 }
-
 function deleteCurWeek(){
   if (store.weeks.length <= 1) return;
   if (!confirm('确定删除「' + store.cur + '」的全部记录？此操作不可恢复。')) return;
@@ -469,7 +625,7 @@ function deleteCurWeek(){
   if (store.notes) delete store.notes[store.cur];
   store.weeks = store.weeks.filter(w => w !== store.cur);
   store.cur = store.weeks[store.weeks.length - 1];
-  saveStore();
+  saveLocal();
   recalcAll();
   render();
 }
@@ -483,6 +639,7 @@ function barColor(p){
   return 'linear-gradient(90deg,#f87171,#ef4444)';
 }
 
+/* ===== 渲染 ===== */
 function renderOverview(){
   const classTotals = CLASSES.map(c =>
     ITEMS.reduce((s,it)=> s + itemAvg(it.key, getArr(c.id, it.key)), 0)
@@ -499,11 +656,15 @@ function renderOverview(){
     return {it, a, best};
   }).sort((a,b)=> (b.a/b.it.max) - (a.a/a.it.max));
 
-let html = `<div class="page">
+  let html = `<div class="page">${renderSyncBar()}
+    <div class="import-bar">
+      <button class="btn-primary" id="openImportBtn">📥 导入 Excel 表格</button>
+    </div>
+
     <div class="stat-grid">
       <div class="stat-card"><div class="stat-num">${CLASSES.length}</div><div class="stat-label">参评班级</div></div>
       <div class="stat-card"><div class="stat-num">${ITEMS.length}</div><div class="stat-label">检查项目</div></div>
-      <div class="stat-card"><div class="stat-num">${rate.toFixed(1)}%</div><div class="stat-label">平均得分率</div></div>
+       <div class="stat-card"><div class="stat-num">${rate.toFixed(1)}%</div><div class="stat-label">平均得分率</div></div>
       <div class="stat-card"><div class="stat-num">${FULL}</div><div class="stat-label">每班满分</div></div>
     </div>
 
@@ -521,8 +682,7 @@ let html = `<div class="page">
     </div>`;
   });
 
-  html += `<div class="week-tip">共 ${store.weeks.length} 周记录，可在右上角切换 / 新增（默认全满分）</div>`;
-  html += `</div>`;
+  html += `<div class="week-tip">共 ${store.weeks.length} 周记录，可在右上角切换 / 新增</div></div>`;
   return html;
 }
 
@@ -549,7 +709,7 @@ function classListHtml(q){
 }
 
 function renderClasses(){
-  return `<div class="page">
+  return `<div class="page">${renderSyncBar()}
     <div class="search-wrap">
       <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
@@ -568,7 +728,7 @@ function renderItemNotes(c, it){
     const val = (n === null) ? it.max : n;
     if (val < it.max) list.push({i, deduct: it.max - val});
   }
-  if (!list.length) return '';
+   if (!list.length) return '';
   let html = '';
   for (const x of list){
     const note = getNotesArr(c.id, it.key)[x.i] || '';
@@ -587,7 +747,7 @@ function renderClassDetail(id){
   const c = CLASSES.find(x => x.id === id);
   if (!c) return '';
 
-  let html = `<div class="page">
+  let html = `<div class="page">${renderSyncBar()}
     <button class="back-btn" data-back>← 返回列表</button>
     <div class="detail-hero">
       <div class="detail-name">${c.name}</div>
@@ -599,7 +759,6 @@ function renderClassDetail(id){
   for (const it of ITEMS){
     const arr = getArr(c.id, it.key) || [null,null,null,null,null,null];
     const avg = itemAvg(it.key, arr);
-    
     const rank = itemRanks[it.key][id] || 0;
     const p = it.max ? avg / it.max * 100 : 0;
 
@@ -648,7 +807,7 @@ function renderNotesInner(c){
   }
   let html = '';
   for (const x of items){
-    const note = getNotesArr(c.id, x.it.key)[x.day] || '';
+   const note = getNotesArr(c.id, x.it.key)[x.day] || '';
     html += `<div class="note-item">
       <div class="note-head">
         <span class="note-proj">${SHORT[x.it.key]}</span>
@@ -686,8 +845,8 @@ function renderWeek(){
     const rank = itemRanks[it.key][c.id] || 0;
     const cells = arr.map((v,i) => {
       const n = toNum(v);
-      return `<td><input class="wk-input" type="number" inputmode="decimal" step="0.5"
-        min="0" max="${it.max}" placeholder="${it.max}"
+      return `<td><input class="wk-input" type="text" inputmode="decimal" maxlength="5"
+        placeholder="${it.max}"
         data-cls="${c.id}" data-key="${it.key}" data-day="${i}"
         value="${n === null ? '' : n}"></td>`;
     }).join('');
@@ -699,10 +858,15 @@ function renderWeek(){
     </tr>`;
   }
   body += '</tbody>';
-  return `<div class="page">
+
+  return `<div class="page">${renderSyncBar()}
+    <div class="import-bar">
+      <button class="btn-primary" id="openImportBtn">📥 导入 Excel 表格到指定周次</button>
+    </div>
+
     <div class="week-select-row">
       <span class="week-label">班级</span>
-      <select id="weekClsSelect" class="select" style="margin-bottom:0">
+      <select id="weekClsSelect" class="import-select" style="margin-bottom:0;flex:1">
         ${CLASSES.map(x => `<option value="${x.id}" ${x.id===c.id?'selected':''}>${x.name}</option>`).join('')}
       </select>
     </div>
@@ -710,7 +874,7 @@ function renderWeek(){
     <div class="week-wrap">
       <table class="week-table">${thead}${body}</table>
     </div>
-    <div class="week-legend">每日分数可直接修改 · 留空按该日满分计算 · 不设扣分</div>
+    <div class="week-legend">每日分数可直接修改 · 留空按该日满分计算 · 自动同步云端</div>
 
     <div class="notes-block" id="notesSection">
       <div class="notes-title">扣分备注 · ${store.cur}（在此填写）</div>
@@ -738,8 +902,13 @@ function render(){
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('active', t.dataset.tab === state.tab && !state.clsId);
   });
+
+  syncStateEl = document.getElementById('syncBar');
+  if (cbReady) setSyncState('ok', '云端已连接');
+  else if (syncStateEl) setSyncState('off', '未连接云端，使用本地数据');
 }
 
+/* ===== 局部更新 ===== */
 function updateDetailRow(clsId, key){
   const arr = getArr(clsId, key);
   const it = ITEMS.find(i => i.key === key);
@@ -783,7 +952,7 @@ function updateWeekRow(clsId, key){
 }
 
 function updateNotesSection(){
-  const box = document.getElementById('notesInner');
+const box = document.getElementById('notesInner');
   if (!box) return;
   const selId = state.weekCls || CLASSES[0].id;
   const c = CLASSES.find(x => x.id === selId) || CLASSES[0];
@@ -791,18 +960,355 @@ function updateNotesSection(){
 }
 
 let saveTimer = null;
-function saveStoreDebounced(){
+function saveLocalDebounced(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveStore, 400);
+  saveTimer = setTimeout(saveLocal, 400);
 }
 
+const cloudTimers = {};
+function saveCloudDebounced(clsId){
+  if (!clsId) return;
+  clearTimeout(cloudTimers[clsId]);
+  cloudTimers[clsId] = setTimeout(() => {
+    saveToCloud(clsId);
+  }, 500);
+}
+
+let toastTimer = null;
+function showToast(msg){
+  let el = document.getElementById('toast');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 2400);
+}
+
+/* ===== 首次聚焦全选 ===== */
+let justFocusedInput = null;
+let suppressMouseUp = false;
+
+document.addEventListener('focusin', e => {
+  const inp = e.target.closest && e.target.closest('.wk-input');
+  if (!inp) return;
+
+  justFocusedInput = inp;
+  suppressMouseUp = true;
+
+  setTimeout(() => {
+    if (document.activeElement === inp){
+      inp.select();
+      try { inp.setSelectionRange(0, inp.value.length); } catch(_) {}
+    }
+  }, 20);
+});
+
+document.addEventListener('mouseup', e => {
+  if (suppressMouseUp && e.target && e.target.classList && e.target.classList.contains('wk-input')){
+    e.preventDefault();
+    suppressMouseUp = false;
+  } else {
+    suppressMouseUp = false;
+  }
+});
+
+document.addEventListener('touchend', e => {
+  const inp = e.target.closest && e.target.closest('.wk-input');
+  if (inp && justFocusedInput === inp){
+    setTimeout(() => {
+         if (document.activeElement === inp){
+        inp.select();
+        try { inp.setSelectionRange(0, inp.value.length); } catch(_) {}
+      }
+    }, 30);
+  }
+});
+
+/* ===== Excel 导入 ===== */
+let importState = {
+  targetWeek: '__new__',
+  fileName: '',
+  parsed: []
+};
+
+function parseCellScore(raw, max){
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number'){
+    if (isNaN(raw)) return null;
+    return Math.max(0, Math.min(max, raw));
+  }
+  const s = String(raw).trim();
+  if (!s) return null;
+  if (s.includes('未查') || s.includes('室外')) return null;
+  const m = s.match(/-?\d+(?:\.\d+)?/);
+  if (!m) return null;
+  let n = parseFloat(m[0]);
+  if (isNaN(n)) return null;
+  return Math.max(0, Math.min(max, n));
+}
+
+function parseClassInfo(aoa, sheetName){
+  let text = '';
+  for (let i = 0; i < Math.min(aoa.length, 5); i++){
+    text += ' ' + (aoa[i] || []).join(' ');
+  }
+  text = text.replace(/\s+/g, ' ');
+  let name = '', teacher = '';
+  const m = text.match(/班级\s*[:：]\s*(.+?)(?=\s*班主任|$)/);
+  if (m && m[1].trim()) name = m[1].trim();
+  const mt = text.match(/班主任\s*[:：]\s*([^\s]+)/);
+  if (mt && mt[1].trim()) teacher = mt[1].trim();
+  if (!name) name = sheetName;
+  return {name, teacher};
+}
+
+function generateClassId(sheetName, name){
+  let base = String(sheetName || '').trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(base) || base.length > 20){
+    base = 'cls_' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+  }
+  let id = base;
+  let i = 1;
+  while (CLASSES.some(c => c.id === id && c.name.replace(/\s+/g,'') !== name.replace(/\s+/g,''))){
+    id = base + '_' + (++i);
+  }
+  return id;
+}
+
+function parseWorkbook(wb){
+  const result = [];
+  const dayLabels = ['周日','周一','周二','周三','周四','周五'];
+
+  for (const sheetName of wb.SheetNames){
+    const ws = wb.Sheets[sheetName];
+    if (!ws) continue;
+    const aoa = XLSX.utils.sheet_to_json(ws, {header: 1, defval: ''});
+    if (!aoa.length) continue;
+
+    const info = parseClassInfo(aoa, sheetName);
+    let dayCols = null;
+    let scores = {};
+    let foundAnyItem = false;
+
+    for (let r = 0; r < aoa.length; r++){
+      const row = aoa[r] || [];
+
+      if (!dayCols){
+        const rowStr = row.map(x => String(x).replace(/\s/g, '')).join('|');
+        if (rowStr.includes('周日') && rowStr.includes('周一')){
+          const cols = [];
+          for (let i = 0; i < row.length; i++){
+            const t = String(row[i]).replace(/\s/g, '');
+            for (let d = 0; d < 6; d++){
+              if (t.includes(dayLabels[d]) && cols[d] === undefined) cols[d] = i;
+            }
+          }
+          if (cols.every(c => c !== undefined)) dayCols = cols;
+        }
+      }
+
+      let projText = '';
+      for (let c = 0; c < Math.min(row.length, 3); c++){
+        const t = String(row[c] || '').replace(/\s/g, '');
+        if (t) projText += '|' + t;
+      }
+      if (!projText) continue;
+
+      let matchedKey = null;
+    for (const it of ITEMS){
+        const keyNorm = it.key.replace(/\s/g, '');
+        if (projText.includes(keyNorm) ||
+            (it.key === '午/晚自修' && (projText.includes('晚自修') || projText.includes('午晚自修')))){
+          matchedKey = it.key;
+          break;
+        }
+      }
+      if (!matchedKey) continue;
+      if (scores[matchedKey]) continue;
+
+      const cols = dayCols || [2,3,4,5,6,7];
+      const max = MAX[matchedKey];
+      scores[matchedKey] = cols.map(c => parseCellScore(row[c], max));
+      foundAnyItem = true;
+    }
+
+    if (!foundAnyItem) continue;
+
+    for (const it of ITEMS){
+      if (!scores[it.key]) scores[it.key] = [null,null,null,null,null,null];
+    }
+
+    const normName = info.name.replace(/\s+/g, '');
+    const existing = CLASSES.find(c => c.name.replace(/\s+/g, '') === normName);
+    const isNew = !existing;
+    const clsId = existing ? existing.id : generateClassId(sheetName, info.name);
+
+    const warnings = [];
+    if (!info.teacher) warnings.push('未识别到班主任');
+
+    result.push({
+      sheetName,
+      name: info.name,
+      teacher: info.teacher,
+      clsId,
+      isNew,
+      scores,
+      warnings
+    });
+  }
+  return result;
+}
+
+function renderImportPreview(parsed){
+  const box = document.getElementById('importPreview');
+  const btn = document.getElementById('importConfirmBtn');
+  if (!parsed.length){
+    box.innerHTML = `<div class="empty">未识别到纪检部数据。请确认表格中包含：手机管理 / 午·晚自修 / 门窗 / 迟到 / 早读 / 仪容仪表</div>`;
+    btn.disabled = true;
+    return;
+  }
+
+  const newCount = parsed.filter(p => p.isNew).length;
+  let deductDays = 0;
+  for (const p of parsed){
+    for (const it of ITEMS){
+      const arr = p.scores[it.key] || [];
+      for (const v of arr){
+        if (v !== null && v < it.max) deductDays++;
+      }
+    }
+  }
+
+  let html = `<div class="preview-summary">识别到 ${parsed.length} 个班级（新班级 ${newCount} 个），共 ${deductDays} 个扣分日</div>`;
+  for (const p of parsed){
+    html += `<div class="preview-card">
+      <div class="preview-head">
+        <span class="preview-name">${escapeHtml(p.name)}</span>
+        ${p.isNew ? `<span class="tag-new">新班级</span>` : `<span class="tag-old">已有</span>`}
+        <span class="preview-sheet">Sheet: ${escapeHtml(p.sheetName)}</span>
+      </div>
+      <div class="preview-sub">班主任：${escapeHtml(p.teacher || '未识别')}</div>
+      <div class="preview-items">
+        ${ITEMS.map(it => {
+          const arr = p.scores[it.key] || [null,null,null,null,null,null];
+          const avg = itemAvg(it.key, arr);
+          const lowDays = arr.filter(v => v !== null && v < it.max).length;
+          return `<div class="pv-item">
+            <span class="pv-proj">${SHORT[it.key]}</span>
+            <span class="pv-val ${avg < it.max ? 'low' : ''}">${avg.toFixed(1)}</span>
+            ${lowDays ? `<span class="pv-deduct">${lowDays}天</span>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      ${p.warnings.length ? `<div class="pv-warn">⚠ ${p.warnings.map(escapeHtml).join('；')}</div>` : ''}
+    </div>`;
+  }
+  box.innerHTML = html;
+  btn.disabled = false;
+}
+
+function openImportModal(){
+  importState = { targetWeek: '__new__', fileName: '', parsed: [] };
+  const sel = document.getElementById('importWeekSelect');
+  sel.innerHTML =
+    `<option value="__new__">＋ 新建一周（自动命名）</option>` +
+    store.weeks.map(w => `<option value="${w}">${w}（覆盖同班数据）</option>`).join('');
+  sel.value = '__new__';
+
+  document.getElementById('importFileInput').value = '';
+  document.getElementById('importFileName').textContent = '';
+  document.getElementById('importPreview').innerHTML = `<div class="empty">请选择 Excel 文件后查看预览</div>`;
+  document.getElementById('importConfirmBtn').disabled = true;
+  document.getElementById('importModal').classList.remove('hidden');
+}
+ 
+   function closeImportModal(){
+  document.getElementById('importModal').classList.add('hidden');
+}
+
+async function executeImport(){
+  if (!importState.parsed.length) return;
+
+  let targetWeek = importState.targetWeek;
+  if (targetWeek === '__new__'){
+    targetWeek = nextWeekName();
+    store.weeks.push(targetWeek);
+    store.data[targetWeek] = fullWeekData();
+  } else {
+    if (!store.data[targetWeek]) store.data[targetWeek] = {};
+  }
+
+  if (!store.data[targetWeek]) store.data[targetWeek] = {};
+  for (const c of CLASSES){
+    if (!store.data[targetWeek][c.id]) store.data[targetWeek][c.id] = fullClassData();
+  }
+
+  for (const item of importState.parsed){
+    let cls = CLASSES.find(c => c.id === item.clsId);
+    if (!cls){
+      cls = { id: item.clsId, name: item.name, teacher: item.teacher || '' };
+      CLASSES.push(cls);
+    } else if (item.teacher && !cls.teacher){
+      cls.teacher = item.teacher;
+    }
+
+    for (const w of store.weeks){
+      if (!store.data[w]) store.data[w] = {};
+      if (!store.data[w][cls.id]) store.data[w][cls.id] = fullClassData();
+    }
+
+    const wData = store.data[targetWeek][cls.id] || (store.data[targetWeek][cls.id] = {});
+    for (const it of ITEMS){
+      const arr = item.scores[it.key];
+      if (arr) wData[it.key] = arr.slice(0, 6);
+      else if (!wData[it.key]) wData[it.key] = fullDayArr(it);
+    }
+  }
+
+  store.classes = CLASSES;
+  store.cur = targetWeek;
+  saveLocal();
+  recalcAll();
+  closeImportModal();
+  render();
+  showToast(`已导入 ${importState.parsed.length} 个班级到「${targetWeek}」`);
+
+  for (const item of importState.parsed){
+    await saveToCloud(item.clsId);
+  }
+}
+
+/* ===== 事件 ===== */
 document.addEventListener('click', e => {
+  if (e.target.closest('#syncRetryBtn')){
+    setSyncState('off', '正在重试…');
+    initCloudBase().then(() => { if (cbReady) loadFromCloud(); });
+    return;
+  }
+  if (e.target.closest('#openImportBtn')){
+    openImportModal();
+    return;
+  }
+  if (e.target.closest('#importCloseBtn') || e.target.closest('#importCancelBtn')){
+    closeImportModal();
+    return;
+  }
+  if (e.target.closest('#importConfirmBtn')){
+    executeImport();
+    return;
+  }
+
   const back = e.target.closest('[data-back]');
   if (back){ state.clsId = null; render(); return; }
 
   const delW = e.target.closest('[data-del-week]');
   if (delW){ deleteCurWeek(); return; }
-  
+
   const cls = e.target.closest('.cls-card[data-cls]');
   if (cls){
     state.clsId = cls.dataset.cls;
@@ -810,8 +1316,8 @@ document.addEventListener('click', e => {
     render();
     return;
   }
-
-  const tab = e.target.closest('[data-tab]');
+    
+const tab = e.target.closest('[data-tab]');
   if (tab){
     state.tab = tab.dataset.tab;
     state.clsId = null;
@@ -831,7 +1337,8 @@ document.addEventListener('input', e => {
   if (noteInput){
     const {cls, key, day} = noteInput.dataset;
     getNotesArr(cls, key)[Number(day)] = noteInput.value;
-    saveStoreDebounced();
+    saveLocalDebounced();
+    saveCloudDebounced(cls);
     return;
   }
 });
@@ -843,9 +1350,10 @@ document.addEventListener('change', e => {
       addWeek();
     } else {
       store.cur = v;
-      saveStore();
+      saveLocal();
       recalcAll();
       render();
+      loadFromCloud();
     }
     return;
   }
@@ -853,6 +1361,41 @@ document.addEventListener('change', e => {
   if (e.target.id === 'weekClsSelect'){
     state.weekCls = e.target.value;
     render();
+    return;
+  }
+
+  if (e.target.id === 'importWeekSelect'){
+    importState.targetWeek = e.target.value;
+    return;
+  }
+
+  if (e.target.id === 'importFileInput'){
+    const file = e.target.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined'){
+      showToast('Excel 解析库未加载，请联网后重试');
+      return;
+    }
+
+    importState.fileName = file.name;
+    document.getElementById('importFileName').textContent = '已选择：' + file.name;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try{
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const parsed = parseWorkbook(wb);
+        importState.parsed = parsed;
+        renderImportPreview(parsed);
+      }catch(err){
+      console.error(err);
+        document.getElementById('importPreview').innerHTML =
+          `<div class="empty">解析失败：${escapeHtml(err.message)}</div>`;
+        document.getElementById('importConfirmBtn').disabled = true;
+      }
+    };
+    reader.readAsArrayBuffer(file);
     return;
   }
 
@@ -878,12 +1421,21 @@ document.addEventListener('change', e => {
   recalcItem(key);
   updateWeekRow(cls, key);
   updateNotesSection();
-  saveStore();
+  saveLocal();
+  saveCloudDebounced(cls);
 });
 
-loadStore();
+/* ===== 启动 ===== */
+loadLocal();
 recalcAll();
 render();
+
+(async function boot(){
+  await initCloudBase();
+  if (cbReady){
+    await loadFromCloud();
+  }
+})();
 </script>
 </body>
 </html>
